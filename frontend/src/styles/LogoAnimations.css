@@ -1,0 +1,62 @@
+
+/* Animated Cosmic Logo */
+.cosmic-logo-container {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-decoration: none;
+  color: inherit;
+}
+
+.logo-icon-wrapper {
+  color: #00d4aa;
+  filter: drop-shadow(0 0 5px rgba(0, 212, 170, 0.4));
+  transition: filter 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275), transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: logoColorCycle 4s ease-in-out infinite;
+}
+
+@keyframes logoColorCycle {
+  0%   { color: #00d4aa; filter: drop-shadow(0 0 6px rgba(0, 212, 170, 0.5)); }
+  25%  { color: #58a6ff; filter: drop-shadow(0 0 6px rgba(88, 166, 255, 0.5)); }
+  50%  { color: #e06c75; filter: drop-shadow(0 0 6px rgba(224, 108, 117, 0.5)); }
+  75%  { color: #f0c674; filter: drop-shadow(0 0 6px rgba(240, 198, 116, 0.5)); }
+  100% { color: #00d4aa; filter: drop-shadow(0 0 6px rgba(0, 212, 170, 0.5)); }
+}
+
+.logo-icon-wrapper svg {
+  width: 36px;
+  height: 36px;
+}
+
+.cosmic-logo-container:hover .logo-icon-wrapper {
+  filter: drop-shadow(0 0 12px rgba(88, 166, 255, 0.8));
+  transform: scale(1.1);
+  color: #58a6ff;
+}
+
+@keyframes logoSpinPulse {
+  0% {
+    transform: rotate(0deg);
+    color: #00d4aa;
+  }
+  25% {
+    color: #58a6ff;
+  }
+  50% {
+    transform: rotate(180deg);
+    color: #e06c75;
+  }
+  75% {
+    color: #f0c674;
+  }
+  100% {
+    transform: rotate(360deg);
+    color: #00d4aa;
+  }
+}
+
+/* Add specialized glow for the hexagon part if possible, 
+   but since it's one SVG, we animate the whole thing or rely on CSS filters */
