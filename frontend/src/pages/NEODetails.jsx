@@ -76,7 +76,6 @@ export default function NEODetails() {
   // Fetch NEO from API if navigated directly (no state passed)
   useEffect(() => {
     if (!neo && neoId) {
-      const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
       fetch(`${API_URL}/neo/${neoId}`)
         .then((res) => res.ok ? res.json() : null)
         .then((data) => { if (data) setNeo(data); })

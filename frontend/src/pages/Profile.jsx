@@ -75,7 +75,7 @@ export default function Profile() {
   const location = useLocation();
   const {
     user, token, updateUser, updateAlertSettings,
-    fetchUser, loading,
+    updateProfileAndSettings, fetchUser, loading,
   } = useAuthStore();
 
   const [activeTab, setActiveTab] = useState(location.state?.tab || 'overview');
@@ -93,34 +93,47 @@ export default function Profile() {
   const [alertError, setAlertError] = useState('');
 
   /* effects */
-  useEffect(() => { if (!token) navigate('/login'); else fetchUser(); }, [token, navigate]);
-  useEffect(() => { if (location.state?.tab) setActiveTab(location.state.tab); }, [location.state]);
+  useEffect(() => { 
+    if (!token) navigate('/login'); 
+    else fetchUser(); 
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [token]);
+  useEffect(() => { if (location.state?.tab) setActiveTab(location.state.tab); }, [location.state?.tab]);
+  
+  // Initialize forms when user data first loads - use primitive deps to avoid infinite loops
+  const userId = user?.id || user?.clerkId;
+  const userUsername = user?.username;
+  const userEmail = user?.email;
+  const userMaxDistance = user?.alertSettings?.maxDistance;
+  const userMinDiameter = user?.alertSettings?.minDiameter;
+  const userEnableNotifications = user?.alertSettings?.enableNotifications;
+  
   useEffect(() => {
-    if (!user) return;
+    if (!userId) return;
     setEditForm({
-      username: user.username || '',
-      email: user.email || '',
-      maxDistance: user.alertSettings?.maxDistance || 0.05,
-      minDiameter: user.alertSettings?.minDiameter || 140,
+      username: userUsername || '',
+      email: userEmail || '',
+      maxDistance: userMaxDistance || 0.05,
+      minDiameter: userMinDiameter || 140,
     });
     setAlertForm({
-      maxDistance: user.alertSettings?.maxDistance || 0.05,
-      minDiameter: user.alertSettings?.minDiameter || 140,
-      enableNotifications: user.alertSettings?.enableNotifications !== false,
+      maxDistance: userMaxDistance || 0.05,
+      minDiameter: userMinDiameter || 140,
+      enableNotifications: userEnableNotifications !== false,
     });
-  }, [user]);
+  }, [userId, userUsername, userEmail, userMaxDistance, userMinDiameter, userEnableNotifications]);
 
   /* handlers */
   const startEditing = useCallback(() => {
     setEditError(''); setEditSuccess('');
     setEditForm({
-      username: user?.username || '',
-      email: user?.email || '',
-      maxDistance: user?.alertSettings?.maxDistance || 0.05,
-      minDiameter: user?.alertSettings?.minDiameter || 140,
+      username: userUsername || '',
+      email: userEmail || '',
+      maxDistance: userMaxDistance || 0.05,
+      minDiameter: userMinDiameter || 140,
     });
     setIsEditing(true);
-  }, [user]);
+  }, [userUsername, userEmail, userMaxDistance, userMinDiameter]);
 
   const cancelEditing = () => { setIsEditing(false); setEditError(''); setEditSuccess(''); };
 
@@ -133,11 +146,20 @@ export default function Profile() {
     if (isNaN(maxDist) || maxDist <= 0) { setEditError('Enter a valid Max Distance (> 0)'); return; }
     if (isNaN(minDiam) || minDiam <= 0) { setEditError('Enter a valid Min Diameter (> 0)'); return; }
     try {
-      await updateUser(editForm.username, editForm.email);
-      await updateAlertSettings(maxDist, minDiam, alertForm.enableNotifications);
+      await updateProfileAndSettings(
+        editForm.username.trim(),
+        editForm.email.trim(),
+        maxDist,
+        minDiam,
+        alertForm.enableNotifications
+      );
+      // Sync alert form with the newly saved values
+      setAlertForm(prev => ({ ...prev, maxDistance: maxDist, minDiameter: minDiam }));
       setEditSuccess('Profile updated!');
-      setTimeout(() => { setIsEditing(false); setEditSuccess(''); }, 1400);
-    } catch (err) { setEditError(err.message); }
+      // Refresh from server to ensure everything is in sync
+      await fetchUser();
+      setTimeout(() => { setIsEditing(false); setEditSuccess(''); }, 1200);
+    } catch (err) { setEditError(err.message || 'Update failed'); }
   };
 
   const handleAlertSave = async () => {
@@ -148,6 +170,9 @@ export default function Profile() {
     if (isNaN(minDiam) || minDiam <= 0) { setAlertError('Enter a valid Minimum Diameter'); setAlertSaving(false); return; }
     try {
       await updateAlertSettings(maxDist, minDiam, alertForm.enableNotifications);
+      // Sync the edit form in case user switches to overview tab
+      setEditForm(prev => ({ ...prev, maxDistance: maxDist, minDiameter: minDiam }));
+      await fetchUser();
       setAlertSuccess('Settings saved!');
       setTimeout(() => setAlertSuccess(''), 2000);
     } catch (err) {

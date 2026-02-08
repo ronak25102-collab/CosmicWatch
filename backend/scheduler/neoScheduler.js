@@ -30,26 +30,33 @@ const mapCloseApproach = (arr) =>
   }));
 
 /**
- * Unified risk-score algorithm.
+ * Unified risk-score algorithm with balanced distribution.
  * Accepts EITHER raw NASA shape or our DB shape — checks both field names.
+ * Scoring is calibrated to produce diverse risk levels:
+ *   - CRITICAL (80-100): Only truly dangerous close approaches
+ *   - HIGH (55-79): Significant concern, close approach + large size
+ *   - MEDIUM (30-54): Moderate tracking priority
+ *   - LOW (0-29): Minimal concern, far passes or small objects
  */
 const calculateRiskScore = (neo) => {
   let score = 0;
 
-  // Hazardous: 40 pts
+  // Hazardous designation: 25 pts (reduced from 40 to allow more variance)
   const hazardous = neo.is_potentially_hazardous_asteroid ?? neo.isPotentiallyHazardous;
-  if (hazardous) score += 40;
+  if (hazardous) score += 25;
 
-  // Diameter: up to 20 pts
+  // Diameter: up to 25 pts (more granular)
   const diameter =
     neo.estimated_diameter?.meters?.estimated_diameter_max ??
     neo.estimatedDiameter?.max ??
     0;
-  if (diameter > 1000) score += 20;
-  else if (diameter > 500) score += 16;
-  else if (diameter > 200) score += 12;
-  else if (diameter > 100) score += 8;
-  else if (diameter > 50) score += 4;
+  if (diameter > 1000) score += 25;      // City-killer+
+  else if (diameter > 500) score += 18;  // Very large
+  else if (diameter > 300) score += 12;  // Large
+  else if (diameter > 140) score += 8;   // Hazardous threshold
+  else if (diameter > 50) score += 4;    // Small but notable
+  else if (diameter > 20) score += 2;    // Very small
+  // else: <20m adds 0 pts (would burn up)
 
   // Pick the best close-approach record (raw or DB)
   const rawCA = neo.close_approach_data;
@@ -69,29 +76,32 @@ const calculateRiskScore = (neo) => {
   }
 
   if (approach) {
-    // Distance: up to 25 pts
-    if (approach.missAU < 0.01) score += 25;
-    else if (approach.missAU < 0.02) score += 20;
-    else if (approach.missAU < 0.05) score += 15;
-    else if (approach.missAU < 0.1) score += 10;
-    else if (approach.missAU < 0.2) score += 5;
+    // Distance: up to 35 pts (stricter thresholds - most NEOs pass far away)
+    if (approach.missAU < 0.002) score += 35;       // Extremely close (<300,000 km)
+    else if (approach.missAU < 0.005) score += 28;  // Very close (<750,000 km)
+    else if (approach.missAU < 0.01) score += 20;   // Close (<1.5M km)
+    else if (approach.missAU < 0.02) score += 14;   // Notable (<3M km)
+    else if (approach.missAU < 0.05) score += 8;    // Moderate (<7.5M km)
+    else if (approach.missAU < 0.1) score += 4;     // Distant (<15M km)
+    else if (approach.missAU < 0.2) score += 2;     // Far (<30M km)
+    // else: >0.2 AU adds 0 pts
 
-    // Velocity: up to 15 pts
-    if (approach.velKmS > 30) score += 15;
-    else if (approach.velKmS > 20) score += 12;
-    else if (approach.velKmS > 15) score += 9;
-    else if (approach.velKmS > 10) score += 6;
-    else if (approach.velKmS > 5) score += 3;
+    // Velocity: up to 15 pts (high velocity = less warning time)
+    if (approach.velKmS > 35) score += 15;      // Extremely fast
+    else if (approach.velKmS > 25) score += 10; // Very fast
+    else if (approach.velKmS > 18) score += 6;  // Fast
+    else if (approach.velKmS > 12) score += 3;  // Moderate
+    // else: <12 km/s adds 0 pts (typical)
   }
 
   return Math.min(score, 100);
 };
 
 const getRiskLevel = (score) => {
-  if (score >= 75) return 'CRITICAL';
-  if (score >= 50) return 'HIGH';
-  if (score >= 25) return 'MEDIUM';
-  return 'LOW';
+  if (score >= 80) return 'CRITICAL';  // Only the most dangerous
+  if (score >= 55) return 'HIGH';      // Significant concern
+  if (score >= 30) return 'MEDIUM';    // Worth monitoring
+  return 'LOW';                        // Minimal concern
 };
 
 // Fetch data from NASA API (browse + feed)

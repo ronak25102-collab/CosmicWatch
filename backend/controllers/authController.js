@@ -1,4 +1,4 @@
-const { createClerkClient } = require('@clerk/express');
+const { createClerkClient } = require('@clerk/backend');
 const User = require('../models/User');
 
 const clerkClient = createClerkClient({
@@ -20,31 +20,28 @@ exports.syncUser = async (req, res) => {
     const username = clerkUser.username || clerkUser.firstName || email?.split('@')[0] || 'User';
     const imageUrl = clerkUser.imageUrl;
 
-    // Find existing user by clerkId or email
-    let user = await User.findOne({ $or: [{ clerkId }, { email }] });
-
-    if (user) {
-      // Update clerkId if user was found by email but didn't have clerkId
-      if (!user.clerkId) {
-        user.clerkId = clerkId;
-      }
-      user.imageUrl = imageUrl;
-      await user.save();
-    } else {
-      // Create new user
-      user = new User({
-        clerkId,
-        username,
-        email,
-        imageUrl,
-        alertSettings: {
-          maxDistance: 0.05,
-          minDiameter: 140,
-          enableNotifications: true,
+    // Use findOneAndUpdate with upsert to avoid race conditions and duplicate key errors
+    const user = await User.findOneAndUpdate(
+      { clerkId },
+      {
+        $set: {
+          email,
+          imageUrl,
         },
-      });
-      await user.save();
-    }
+        $setOnInsert: {
+          clerkId,
+          username,
+          alertSettings: {
+            maxDistance: 0.05,
+            minDiameter: 140,
+            enableNotifications: true,
+          },
+          watchedAsteroids: [],
+          createdAt: new Date(),
+        },
+      },
+      { upsert: true, new: true, runValidators: true }
+    );
 
     res.json({
       message: 'User synced',

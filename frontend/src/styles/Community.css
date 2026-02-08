@@ -181,10 +181,15 @@
   display: flex;
   align-items: center;
   gap: 0.5rem;
+  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  border: 1px solid transparent;
 }
 
-.channel-hash {
-  opacity: 0.6;
+.channel-active:hover {
+  background-color: rgba(0, 212, 170, 0.15);
+  transform: translateX(4px);
+  border-color: rgba(0, 212, 170, 0.3);
+  box-shadow: 0 4px 12px rgba(0, 212, 170, 0.15);
 }
 
 .online-count {
@@ -194,10 +199,28 @@
   display: flex;
   align-items: center;
   gap: 0.5rem;
+  animation: pulseOpacity 3s infinite ease-in-out;
+}
+
+@keyframes pulseOpacity {
+  0%, 100% { opacity: 0.7; }
+  50% { opacity: 1; }
 }
 
 .indicator {
   width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background-color: #ff3b6b;
+  box-shadow: 0 0 8px rgba(255, 59, 107, 0.6);
+  animation: indicatorPulse 2s infinite;
+}
+
+@keyframes indicatorPulse {
+  0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(255, 59, 107, 0.4); }
+  70% { transform: scale(1); box-shadow: 0 0 0 6px rgba(255, 59, 107, 0); }
+  100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(255, 59, 107, 0); }
+}
   height: 8px;
   border-radius: 50%;
   background-color: #f778ba;

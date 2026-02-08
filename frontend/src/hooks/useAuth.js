@@ -76,7 +76,7 @@ export function useAuthStore() {
         id: mongoUser?.id || mongoUser?._id || clerkUser.id,
         clerkId: clerkUser.id,
         username: mongoUser?.username || clerkUser.username || clerkUser.firstName || clerkUser.emailAddresses?.[0]?.emailAddress?.split('@')[0] || 'User',
-        email: clerkUser.emailAddresses?.[0]?.emailAddress || mongoUser?.email,
+        email: mongoUser?.email || clerkUser.emailAddresses?.[0]?.emailAddress,
         imageUrl: clerkUser.imageUrl,
         watchedAsteroids: mongoUser?.watchedAsteroids || [],
         alertSettings: mongoUser?.alertSettings || {
@@ -139,6 +139,35 @@ export function useAuthStore() {
     }
   }, [getToken]);
 
+  const updateProfileAndSettings = useCallback(async (username, email, maxDistance, minDiameter, enableNotifications) => {
+    setLoading(true);
+    setError(null);
+    try {
+      const tkn = await getToken();
+      // Update profile first
+      await axios.put(
+        `${API_URL}/auth/profile`,
+        { username, email },
+        { headers: { Authorization: `Bearer ${tkn}` } }
+      );
+      // Then update alert settings
+      const settingsResp = await axios.put(
+        `${API_URL}/auth/settings`,
+        { maxDistance, minDiameter, enableNotifications },
+        { headers: { Authorization: `Bearer ${tkn}` } }
+      );
+      // Set the final state from settings response (has all fields)
+      setMongoUser(settingsResp.data.user);
+      return settingsResp.data;
+    } catch (error) {
+      const errorMsg = error.response?.data?.error || 'Update failed';
+      setError(errorMsg);
+      throw new Error(errorMsg);
+    } finally {
+      setLoading(false);
+    }
+  }, [getToken]);
+
   const updateAlertSettings = useCallback(async (maxDistance, minDiameter, enableNotifications) => {
     setLoading(true);
     setError(null);
@@ -171,6 +200,7 @@ export function useAuthStore() {
     fetchUser,
     updateUser,
     updateAlertSettings,
+    updateProfileAndSettings,
     getAuthToken,
   };
 }

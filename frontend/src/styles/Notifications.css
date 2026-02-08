@@ -9,33 +9,44 @@
 /* ---- Bell Button ---- */
 .notif-bell {
   position: relative;
-  width: 42px;
-  height: 42px;
+  width: 44px;
+  height: 44px;
   display: flex;
   align-items: center;
   justify-content: center;
-  background: rgba(255, 255, 255, 0.06);
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(0, 212, 170, 0.08);
+  border: 1.5px solid rgba(0, 212, 170, 0.35);
   border-radius: 50%;
-  color: #ccc;
+  color: #00d4aa;
   cursor: pointer;
   transition: all 0.25s ease;
 }
 
+.notif-bell-icon {
+  filter: drop-shadow(0 0 3px rgba(0, 212, 170, 0.4));
+  transition: transform 0.25s ease;
+}
+
 .notif-bell:hover {
-  background: rgba(0, 212, 170, 0.12);
-  border-color: rgba(0, 212, 170, 0.4);
-  color: #00d4aa;
-  transform: scale(1.08);
+  background: rgba(0, 212, 170, 0.18);
+  border-color: rgba(0, 212, 170, 0.6);
+  color: #00ffcc;
+  transform: scale(1.1);
+}
+
+.notif-bell:hover .notif-bell-icon {
+  transform: rotate(12deg);
 }
 
 .notif-bell.has-unread {
   animation: notif-pulse 2.5s ease-in-out infinite;
+  color: #00ffcc;
+  border-color: rgba(0, 212, 170, 0.5);
 }
 
 @keyframes notif-pulse {
   0%, 100% { box-shadow: 0 0 0 0 rgba(0, 212, 170, 0); }
-  50% { box-shadow: 0 0 0 6px rgba(0, 212, 170, 0.15); }
+  50% { box-shadow: 0 0 0 8px rgba(0, 212, 170, 0.18); }
 }
 
 /* ---- Badge ---- */
@@ -142,6 +153,14 @@
   font-size: 2.4rem;
   margin-bottom: 10px;
   animation: notif-float 3s ease-in-out infinite;
+  display: flex;
+  justify-content: center;
+  color: rgba(255, 255, 255, 0.2);
+}
+
+.notif-empty-icon svg {
+  width: 48px;
+  height: 48px;
 }
 
 @keyframes notif-float {
@@ -273,6 +292,7 @@
   line-height: 1.45;
   display: -webkit-box;
   -webkit-line-clamp: 2;
+  line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
 }

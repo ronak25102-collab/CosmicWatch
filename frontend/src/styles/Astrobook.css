@@ -119,6 +119,11 @@
   background: rgba(255,255,255,0.08);
   color: #fff;
   border-color: rgba(255,255,255,0.2);
+  transform: translateY(-1px);
+}
+
+.astrobook-page .header-action:active {
+  transform: translateY(1px);
 }
 
 .astrobook-page .header-action.accent {
@@ -258,6 +263,11 @@
 }
 
 /* ─── Card ─── */
+@keyframes fadeSlideUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
 .astrobook-page .neo-card {
   position: relative;
   background: rgba(255,255,255,0.02);
@@ -265,23 +275,38 @@
   border-radius: 12px;
   overflow: hidden;
   cursor: pointer;
-  transition: all 0.3s ease;
+  transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  animation: fadeSlideUp 0.6s ease-out backwards;
 }
 
+/* Staggered animation for first 20 cards */
+.astrobook-page .neo-card:nth-child(1) { animation-delay: 0.05s; }
+.astrobook-page .neo-card:nth-child(2) { animation-delay: 0.1s; }
+.astrobook-page .neo-card:nth-child(3) { animation-delay: 0.15s; }
+.astrobook-page .neo-card:nth-child(4) { animation-delay: 0.2s; }
+.astrobook-page .neo-card:nth-child(5) { animation-delay: 0.25s; }
+.astrobook-page .neo-card:nth-child(6) { animation-delay: 0.3s; }
+.astrobook-page .neo-card:nth-child(7) { animation-delay: 0.35s; }
+.astrobook-page .neo-card:nth-child(8) { animation-delay: 0.4s; }
+.astrobook-page .neo-card:nth-child(9) { animation-delay: 0.45s; }
+.astrobook-page .neo-card:nth-child(10){ animation-delay: 0.5s; }
+.astrobook-page .neo-card:nth-child(n+11){ animation-delay: 0.55s; }
+
 .astrobook-page .neo-card:hover {
-  background: rgba(255,255,255,0.04);
-  border-color: rgba(255,255,255,0.12);
-  transform: translateY(-2px);
-  box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+  background: rgba(255,255,255,0.05);
+  border-color: rgba(255,255,255,0.15);
+  transform: translateY(-6px) scale(1.02);
+  box-shadow: 0 16px 40px rgba(0,0,0,0.5);
+  z-index: 2;
 }
 
 .astrobook-page .neo-card.hazardous {
-  border-color: rgba(255, 34, 85, 0.12);
+  border-color: rgba(255, 34, 85, 0.15);
 }
 
 .astrobook-page .neo-card.hazardous:hover {
-  border-color: rgba(255, 34, 85, 0.25);
-  box-shadow: 0 8px 32px rgba(255, 34, 85, 0.08);
+  border-color: rgba(255, 34, 85, 0.4);
+  box-shadow: 0 16px 40px rgba(255, 34, 85, 0.12);
 }
 
 .astrobook-page .risk-ribbon {
@@ -372,11 +397,20 @@
   color: #00d4aa;
   font-weight: 600;
   margin-left: auto;
-  transition: color 0.2s;
+  transition: all 0.2s ease;
+  display: flex;
+  align-items: center;
+  gap: 4px;
 }
 
 .astrobook-page .neo-card:hover .view-details {
   color: #33eebb;
+  transform: translateX(4px);
+  text-shadow: 0 0 8px rgba(51, 238, 187, 0.4);
+}
+
+.astrobook-page .filter-chip:active {
+  transform: scale(0.95);
 }
 
 /* ─── States ─── */

@@ -120,16 +120,22 @@ export default function NotificationBell() {
       >
         <svg
           viewBox="0 0 24 24"
-          width="22"
-          height="22"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2"
-          strokeLinecap="round"
-          strokeLinejoin="round"
+          width="24"
+          height="24"
+          className="notif-bell-icon"
         >
-          <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
-          <path d="M13.73 21a2 2 0 0 1-3.46 0" />
+          {/* Ringing arcs */}
+          <path d="M5.3 8.4c-.9-1-.9-2.8-.1-3.9" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+          <path d="M18.7 8.4c.9-1 .9-2.8.1-3.9" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+          <path d="M3.9 10.5c-1.1-1.4-1.1-3.6-.2-5.1" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" />
+          <path d="M20.1 10.5c1.1-1.4 1.1-3.6.2-5.1" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" />
+          {/* Bell body */}
+          <path
+            d="M12 2.5c-3.3 0-6 2.7-6 6v3.4c0 .6-.24 1.18-.66 1.6L4 15.8V17h16v-1.2l-1.34-1.3A2.26 2.26 0 0 1 17 11.9V8.5c0-3.3-2.7-6-6-6Z"
+            fill="currentColor"
+          />
+          {/* Clapper */}
+          <path d="M13.2 19.5a1.2 1.2 0 1 1-2.4 0" fill="currentColor" />
         </svg>
         {unreadCount > 0 && (
           <span className="notif-badge">{unreadCount > 99 ? '99+' : unreadCount}</span>
@@ -156,7 +162,19 @@ export default function NotificationBell() {
 
             {!loading && alerts.length === 0 && (
               <div className="notif-empty">
-                <div className="notif-empty-icon">🛸</div>
+                <div className="notif-empty-icon">
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  >
+                    <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
+                    <path d="M13.73 21a2 2 0 0 1-3.46 0" />
+                  </svg>
+                </div>
                 <p>No notifications yet</p>
                 <span>We'll alert you when asteroids match your settings</span>
               </div>
